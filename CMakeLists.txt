@@ -1,0 +1,64 @@
+cmake_minimum_required(VERSION 4.1)
+project(firstTriangle)
+
+include(${PROJECT_SOURCE_DIR}/cmake/macro.cmake)
+if(APPLE)
+        set(CMAKE_DEFAULT_MODULE_LIST /opt/homebrew/opt/cmake/share/cmake/Modules)
+        set(HOMEBREW_INCLUDE_PATH /opt/homebrew/include)
+        set(HOMEBREW_LIB_PATH /opt/homebrew/libs)
+else()
+        set(CMAKE_DEFAULT_MODULE_LIST /opt/cmake/share/cmake-4.1/Modules)
+        set(HOMEBREW_INCLUDE_PATH /usr/include)
+        set(HOMEBREW_LIB_PATH /usr/lib)
+endif(APPLE)
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake/modules)
+
+
+message("-- CMAKE_DEFAULT_MODULE_LIST: " ${CMAKE_DEFAULT_MODULE_LIST})
+message("-- CMAKE_MODULE_PATH: " ${CMAKE_MODULE_PATH})
+
+include_module(GLFW)
+include_module(GLM)
+include_module(Vulkan)
+find_package(VulkanCppModule REQUIRED)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+message("-- HEADER_FILES: " ${HEADER_FILES})
+message("-- SOURCE_FILES: " ${SOURCE_FILES})
+message("-- Libraries: " ${LIBRARIES})
+message("-- CMAKE_SOURCE_DIR " ${CMAKE_SOURCE_DIR})
+message("-- CMAKE_COMMAND " ${CMAKE_COMMAND})
+
+# add_custom_command only run when cmake build
+# add_custom_command(
+#         OUTPUT ${CMAKE_BINARY_DIR}/output.txt
+#         COMMAND ${CMAKE_COMMAND} -E echo "=== Compile GLSL file into SPIR-V ==="
+#         COMMAND ${CMAKE_COMMAND} -E env bash ${CMAKE_SOURCE_DIR}/compile.sh
+#         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+# )
+# add_custom_target(
+#         generate_output ALL
+#         DEPENDS ${CMAKE_BINARY_DIR}/output.txt)
+
+# execute_process run every time during cmake reload
+if(APPLE)
+        execute_process(
+                COMMAND bash ${CMAKE_SOURCE_DIR}/compile.sh
+                WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        )
+else()
+        execute_process(
+                COMMAND bash ${CMAKE_SOURCE_DIR}/compile-linux.sh
+                WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        )
+endif()
+# for "import" keyword 
+
+# No -fmodules flags for GCC >= 14
+message("--CMAKE_CXX_COMPILER_ID:" ${CMAKE_CXX_COMPILER_ID})
+add_compile_options(-fmodules-ts)
+
+add_executable(firstTriangle main.cpp Vertex.hpp ${SOURCE_FILES})
+target_link_libraries(${PROJECT_NAME} ${LIBRARIES} Vulkan::cppm)
